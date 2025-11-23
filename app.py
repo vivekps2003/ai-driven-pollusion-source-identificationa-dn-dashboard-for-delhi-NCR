@@ -49,43 +49,95 @@ st.markdown("""
     .stMetric {
         background: #1e1e1e; /* Dark background for metrics */
         border-radius: 12px;
-        padding: 1rem;
+        padding: 0.75rem; /* Reduced padding for compactness */
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
         border-left: 4px solid #6366f1;
         color: #e0e0e0; /* Light text for metrics */
     }
     .stMetric > label {
         color: #d1d5db !important; /* Lighter gray for metric label */
+        font-size: 0.9rem; /* Smaller font */
     }
     .stMetric > div > div:last-child {
         color: #f9fafb !important; /* Near white for metric value */
+        font-size: 1.5rem; /* Slightly larger value */
     }
     .stDataFrame {
         border-radius: 8px;
         overflow: hidden;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
         background-color: #1e1e1e; /* Dark for dataframes */
+        width: 100%;
+        max-width: 100%;
     }
     .stDataFrame thead tr th {
-        background-color: #2d2d2d; /* Darker gray for headers */
+        background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
         color: #e0e0e0;
         font-weight: 600;
+        border-bottom: 2px solid #6366f1;
+        padding: 8px;
+        font-size: 12px;
+        white-space: nowrap;
     }
     .stDataFrame tbody tr td {
         color: #e0e0e0;
         background-color: #1e1e1e;
         border-bottom: 1px solid #333;
+        padding: 8px;
+        font-size: 12px;
+        white-space: nowrap;
+        transition: background-color 0.2s;
+    }
+    .stDataFrame tbody tr:hover td {
+        background-color: #2d2d2d;
     }
     .stDataFrame tbody tr:nth-child(even) td {
         background-color: #2a2a2a; /* Subtle alternating rows */
     }
+    .stDataFrame tbody tr:nth-child(even):hover td {
+        background-color: #333;
+    }
+    /* Responsive table: Horizontal scroll on small screens */
+    @media (max-width: 768px) {
+        .stDataFrame {
+            overflow-x: auto;
+            display: block;
+            white-space: nowrap;
+        }
+        .stDataFrame thead tr th,
+        .stDataFrame tbody tr td {
+            font-size: 10px;
+            padding: 6px 4px;
+        }
+        .premium-card {
+            padding: 1rem;
+        }
+    }
+    @media (max-width: 480px) {
+        .stDataFrame thead tr th,
+        .stDataFrame tbody tr td {
+            font-size: 9px;
+            padding: 4px 2px;
+        }
+    }
+    /* Conditional coloring for pollution levels */
+    .stDataFrame .high-pollution {
+        background-color: #ff4444 !important;
+        color: #ffffff !important;
+    }
+    .stDataFrame .medium-pollution {
+        background-color: #ffaa00 !important;
+        color: #000000 !important;
+    }
     .premium-card {
         background: #1e1e1e; /* Dark background for cards */
         border-radius: 12px;
-        padding: 1.5rem;
+        padding: 1rem; /* Reduced padding for compactness */
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         border: 1px solid #333;
         color: #e0e0e0; /* Light text for cards */
+        margin-bottom: 1rem;
+        overflow-x: auto;
     }
     .premium-header {
         background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
@@ -95,10 +147,13 @@ st.markdown("""
         text-align: center;
         font-weight: bold;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+        width: 100%; /* Full width */
+        margin-bottom: 1rem;
     }
     .premium-header h1, .premium-header p {
         color: white !important;
         margin: 0;
+        padding: 0 1rem; /* Add horizontal padding for better fit */
     }
     .sidebar .sidebar-content {
         background: #1e1e1e; /* Dark sidebar background */
@@ -141,6 +196,39 @@ st.markdown("""
     /* Gauge chart styling */
     .gauge-container {
         text-align: center;
+    }
+    /* Tab styling for better organization */
+    .stTabs [data-baseweb="tab-list"] {
+        background: #2d2d2d;
+        border-radius: 8px;
+        padding: 4px;
+    }
+    .stTabs [data-baseweb="tab"] {
+        background: #1e1e1e;
+        color: #e0e0e0;
+        border: none;
+        border-radius: 6px;
+        margin: 2px;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        background: #4f46e5;
+    }
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        background: #4f46e5;
+        color: white;
+    }
+    /* Responsive columns for small screens */
+    @media (max-width: 768px) {
+        [data-testid="column"]:nth-child(1) {
+            width: 100% !important;
+        }
+        [data-testid="column"]:nth-child(2),
+        [data-testid="column"]:nth-child(3),
+        [data-testid="column"]:nth-child(4),
+        [data-testid="column"]:nth-child(5) {
+            width: 100% !important;
+            margin-top: 1rem;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -340,18 +428,14 @@ if df_filtered.empty:
     st.stop()
 
 # ---------------------------------------------------
-# PREMIUM HEADER
+# PREMIUM HEADER - Full Width
 # ---------------------------------------------------
 header_container = st.container()
 with header_container:
-    col_h1, col_h2 = st.columns([3, 1])
-    with col_h1:
-        st.markdown(
-            '<div class="premium-header"><h1>🌤️ Delhi Premium Pollution Dashboard</h1><p>Live WAQI Insights • AI-Powered Source Classification</p></div>',
-            unsafe_allow_html=True
-        )
-    with col_h2:
-        st.empty()  # Placeholder to balance columns
+    st.markdown(
+        '<div class="premium-header"><h1>🌤️ Delhi Pollution Dashboard</h1><p>Live WAQI Insights • AI-Powered Source Classification</p></div>',
+        unsafe_allow_html=True
+    )
 
 # Attractive Corner Timestamp
 now = datetime.datetime.now()
@@ -365,265 +449,318 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # New: Refresh button
-if st.button("🔄 Refresh Data"):
+if st.button("🔄 Refresh Data", type="primary"):
     st.rerun()
 
 # ---------------------------------------------------
-# KEY METRICS (Premium Cards) + Overall AQI Gauge
+# MAIN CONTENT ORGANIZATION WITH TABS FOR BETTER LAYOUT
 # ---------------------------------------------------
-st.markdown("---")
-col1, col2, col3, col4, col5 = st.columns(5)
+tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "🗺️ Maps & Trends", "🔥 Alerts & Hotspots", "⏳ Forecast & Export"])
 
-avg_pi = df_filtered["pollution_index"].mean()
-max_pi = df_filtered["pollution_index"].max()
-num_stations = len(df_filtered)
-dominant_source = df_filtered["source"].mode().iloc[0] if not df_filtered.empty else "N/A"
+with tab1:
+    # KEY METRICS (Premium Cards) - Now 4 columns for better fit
+    st.markdown("---")
+    col1, col2, col3, col4 = st.columns(4)
 
-# New: Overall AQI Gauge
-overall_aqi = avg_pi  # Simplified AQI as PI
-aqi_categories = {0: "Good", 50: "Moderate", 100: "Unhealthy for Sensitive Groups", 150: "Unhealthy", 200: "Very Unhealthy", 300: "Hazardous"}
-aqi_color = "#00ff00" if overall_aqi < 50 else "#ffff00" if overall_aqi < 100 else "#ff7f00" if overall_aqi < 150 else "#ff0000"
+    avg_pi = df_filtered["pollution_index"].mean()
+    max_pi = df_filtered["pollution_index"].max()
+    num_stations = len(df_filtered)
+    dominant_source = df_filtered["source"].mode().iloc[0] if not df_filtered.empty else "N/A"
 
-fig_gauge = go.Figure(go.Indicator(
-    mode = "gauge+number+delta",
-    value = overall_aqi,
-    domain = {'x': [0, 1], 'y': [0, 1]},
-    title = {'text': "Overall AQI"},
-    delta = {'reference': 100},
-    gauge = {
-        'axis': {'range': [None, 300]},
-        'bar': {'color': aqi_color},
-        'steps': [
-            {'range': [0, 50], 'color': "#00ff00"},
-            {'range': [50, 100], 'color': "#ffff00"},
-            {'range': [100, 150], 'color': "#ff7f00"},
-            {'range': [150, 200], 'color': "#ff0000"},
-            {'range': [200, 300], 'color': "#800080"}
-        ],
-        'threshold': {
-            'line': {'color': "red", 'width': 4},
-            'thickness': 0.75,
-            'value': 150
+    with col1:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        st.metric("Avg Pollution Index", f"{round(avg_pi, 1)}", delta=None)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with col2:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        st.metric("Max Pollution Index", f"{round(max_pi, 1)}", delta=None)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with col3:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        st.metric("Active Stations", num_stations, delta=None)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with col4:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        st.metric("Dominant Source", dominant_source, delta=None)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # Separate Overall AQI Gauge Section
+    st.markdown("---")
+    st.markdown("## 📊 Overall Air Quality Index")
+    overall_aqi = avg_pi  # Simplified AQI as PI
+    aqi_categories = {0: "Good", 50: "Moderate", 100: "Unhealthy for Sensitive Groups", 150: "Unhealthy", 200: "Very Unhealthy", 300: "Hazardous"}
+    aqi_color = "#00ff00" if overall_aqi < 50 else "#ffff00" if overall_aqi < 100 else "#ff7f00" if overall_aqi < 150 else "#ff0000"
+
+    fig_gauge = go.Figure(go.Indicator(
+        mode = "gauge+number+delta",
+        value = overall_aqi,
+        domain = {'x': [0, 1], 'y': [0, 1]},
+        title = {'text': "Overall AQI"},
+        delta = {'reference': 100},
+        gauge = {
+            'axis': {'range': [None, 300]},
+            'bar': {'color': aqi_color},
+            'steps': [
+                {'range': [0, 50], 'color': "#00ff00"},
+                {'range': [50, 100], 'color': "#ffff00"},
+                {'range': [100, 150], 'color': "#ff7f00"},
+                {'range': [150, 200], 'color': "#ff0000"},
+                {'range': [200, 300], 'color': "#800080"}
+            ],
+            'threshold': {
+                'line': {'color': "red", 'width': 4},
+                'thickness': 0.75,
+                'value': 150
+            }
         }
-    }
-))
-fig_gauge.update_layout(font=dict(size=12, color="#e0e0e0"), paper_bgcolor='#1e1e1e', plot_bgcolor='#1e1e1e')
+    ))
+    fig_gauge.update_layout(font=dict(size=12, color="#e0e0e0"), paper_bgcolor='#1e1e1e', plot_bgcolor='#1e1e1e')
 
-with col1:
-    st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    st.metric("Avg Pollution Index", f"{round(avg_pi, 1)}", delta=None)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-with col2:
-    st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    st.metric("Max Pollution Index", f"{round(max_pi, 1)}", delta=None)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-with col3:
-    st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    st.metric("Active Stations", num_stations, delta=None)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-with col4:
-    st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    st.metric("Dominant Source", dominant_source, delta=None)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-with col5:
     st.markdown('<div class="premium-card gauge-container">', unsafe_allow_html=True)
     st.plotly_chart(fig_gauge, use_container_width=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
-# ---------------------------------------------------
-# New: Interactive Map of Stations
-# ---------------------------------------------------
-st.markdown("---")
-st.markdown("## 🗺️ Station Locations & Pollution Heatmap")
+    # SOURCE DISTRIBUTION - TABLE (Separate Section)
+    st.markdown("---")
+    st.markdown("## 📊 Pollution Source Intelligence")
+    source_percent = (
+        df_filtered["source"].value_counts(normalize=True).mul(100).reset_index()
+    )
+    source_percent.columns = ["source", "percent"]
 
-df_map = df_filtered.copy()
-df_map['lat'] = df_map['location'].map(lambda x: STATIONS[x]['lat'])
-df_map['lon'] = df_map['location'].map(lambda x: STATIONS[x]['lon'])
-
-fig_map = px.scatter_mapbox(
-    df_map,
-    lat="lat",
-    lon="lon",
-    size="pollution_index",
-    color="pollution_index",
-    hover_name="location",
-    hover_data=["pm25", "source"],
-    color_continuous_scale=px.colors.sequential.Reds,
-    size_max=20,
-    zoom=10,
-    mapbox_style="open-street-map"
-)
-fig_map.update_layout(
-    plot_bgcolor='#1e1e1e',
-    paper_bgcolor='#1e1e1e',
-    font=dict(color="#e0e0e0")
-)
-st.plotly_chart(fig_map, use_container_width=True)
-
-# ---------------------------------------------------
-# SOURCE DISTRIBUTION - TABLE (Separate Section)
-# ---------------------------------------------------
-st.markdown("---")
-st.markdown("## 📊 Pollution Source Intelligence")
-source_percent = (
-    df_filtered["source"].value_counts(normalize=True).mul(100).reset_index()
-)
-source_percent.columns = ["source", "percent"]
-
-st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-st.dataframe(source_percent.style.format({"percent": "{:.1f}%"}), use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
-
-# ---------------------------------------------------
-# SOURCE DISTRIBUTION - PIE CHART (Separate Section)
-# ---------------------------------------------------
-st.markdown("---")
-st.markdown("## 🥧 Pollution Source Breakdown")
-
-st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-fig_pie = px.pie(
-    source_percent,
-    names="source",
-    values="percent",
-    title="Source Breakdown (%)",
-    color_discrete_sequence=px.colors.qualitative.Set3  # More colorful palette
-)
-fig_pie.update_traces(textposition="inside", textinfo="percent+label", pull=0.05)
-fig_pie.update_layout(
-    showlegend=True, 
-    font=dict(size=12, color="#e0e0e0"),
-    plot_bgcolor='#1e1e1e',  # Dark plot background
-    paper_bgcolor='#1e1e1e',  # Dark paper background
-    legend=dict(bgcolor='rgba(0,0,0,0.2)')
-)
-st.plotly_chart(fig_pie, use_container_width=True)
-st.markdown('</div>', unsafe_allow_html=True)
-
-# ---------------------------------------------------
-# HOTSPOTS & SAFE AREAS (Filtered & Threshold-Based)
-# ---------------------------------------------------
-st.markdown("---")
-st.markdown("## 🔥 Hotspots & 🟢 Safe Zones")
-
-hotspots = df_filtered[df_filtered["pollution_index"] > pollution_threshold].sort_values("pollution_index", ascending=False)
-safe = df_filtered[df_filtered["pollution_index"] <= pollution_threshold]
-
-c1, c2 = st.columns(2)
-
-with c1:
     st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    st.subheader("🔥 Hotspots (PI > {:.0f})".format(pollution_threshold))
-    if hotspots.empty:
-        st.info("No hotspots detected.")
-    else:
-        display_cols = ["location", "pm25", "pm10", "pollution_index", "source"]
-        st.dataframe(hotspots[display_cols].round(1), use_container_width=True)
+    st.dataframe(source_percent.style.format({"percent": "{:.1f}%"}), use_container_width=True, height=150, hide_index=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
-with c2:
+    # SOURCE DISTRIBUTION - PIE CHART (Separate Section)
+    st.markdown("---")
+    st.markdown("## 🥧 Pollution Source Breakdown")
+
     st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    st.subheader("🟢 Safe Zones (PI ≤ {:.0f})".format(pollution_threshold))
-    if safe.empty:
-        st.warning("No safe zones right now.")
-    else:
-        display_cols = ["location", "pm25", "pm10", "pollution_index", "source"]
-        st.dataframe(safe[display_cols].round(1), use_container_width=True)
-    st.markdown('</div>', unsafe_allow_html=True)
-
-# New: Alerts Section
-st.markdown("---")
-st.markdown("## 🚨 Pollution Alerts")
-alerts = []
-for _, row in hotspots.iterrows():
-    if row["pollution_index"] > 150:
-        alerts.append(f"⚠️ High pollution at {row['location']}: PI = {row['pollution_index']:.1f} ({row['source']})")
-if alerts:
-    for alert in alerts[:5]:  # Top 5 alerts
-        st.error(alert)
-else:
-    st.success("No critical alerts at this time.")
-
-# ---------------------------------------------------
-# POLLUTANT TRENDS (Selected Pollutants Line Chart)
-# ---------------------------------------------------
-st.markdown("---")
-st.markdown("## 📈 Pollutant Trends Across Stations")
-
-if selected_pollutants:
-    st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-    fig_line = go.Figure()
-    colors = px.colors.qualitative.Set3  # More colorful for lines
-    for i, pol in enumerate(selected_pollutants):
-        color = colors[i % len(colors)]
-        fig_line.add_trace(go.Scatter(
-            x=df_filtered["location"],
-            y=df_filtered[pol],
-            mode='lines+markers',
-            name=pol.upper(),
-            line=dict(width=2, color=color),
-            marker=dict(size=6, color=color)
-        ))
-    fig_line.update_layout(
-        title="Selected Pollutants by Station",
-        xaxis_title="Stations",
-        yaxis_title="Concentration (µg/m³)",
-        hovermode='x unified',
+    fig_pie = px.pie(
+        source_percent,
+        names="source",
+        values="percent",
+        title="Source Breakdown (%)",
+        color_discrete_sequence=px.colors.qualitative.Set3  # More colorful palette
+    )
+    fig_pie.update_traces(textposition="inside", textinfo="percent+label", pull=0.05)
+    fig_pie.update_layout(
+        showlegend=True, 
+        font=dict(size=12, color="#e0e0e0"),
         plot_bgcolor='#1e1e1e',  # Dark plot background
         paper_bgcolor='#1e1e1e',  # Dark paper background
-        font=dict(size=12, color="#e0e0e0")
+        legend=dict(bgcolor='rgba(0,0,0,0.2)')
     )
-    st.plotly_chart(fig_line, use_container_width=True)
+    st.plotly_chart(fig_pie, use_container_width=True)
     st.markdown('</div>', unsafe_allow_html=True)
 
-# New: Correlation Heatmap
-st.markdown("---")
-st.markdown("## 🔗 Pollutant Correlations")
-corr = df_filtered[FEATURES].corr()
-fig_heatmap = px.imshow(
-    corr,
-    text_auto=True,
-    aspect="auto",
-    color_continuous_scale="RdBu_r"
-)
-fig_heatmap.update_layout(
-    plot_bgcolor='#1e1e1e',
-    paper_bgcolor='#1e1e1e',
-    font=dict(color="#e0e0e0")
-)
-st.plotly_chart(fig_heatmap, use_container_width=True)
-
-# ---------------------------------------------------
-# FORECAST (Conditional Tabs for Selected Stations)
-# ---------------------------------------------------
-if show_forecast:
+    # New: Correlation Heatmap
     st.markdown("---")
-    st.markdown("## ⏳ 24-Hour Diurnal Forecast")
+    st.markdown("## 🔗 Pollutant Correlations")
+    corr = df_filtered[FEATURES].corr()
+    fig_heatmap = px.imshow(
+        corr,
+        text_auto=True,
+        aspect="auto",
+        color_continuous_scale="RdBu_r"
+    )
+    fig_heatmap.update_layout(
+        plot_bgcolor='#1e1e1e',
+        paper_bgcolor='#1e1e1e',
+        font=dict(color="#e0e0e0")
+    )
+    st.plotly_chart(fig_heatmap, use_container_width=True)
 
-    # Prepare diurnal profile
-    hist["timestamp"] = pd.to_datetime(hist["timestamp"], errors="coerce")
-    hist = hist.dropna(subset=["timestamp"])
-    hist["hour"] = hist["timestamp"].dt.hour
+with tab2:
+    # New: Interactive Map of Stations
+    st.markdown("## 🗺️ Station Locations & Pollution Heatmap")
 
-    diurnal = (
-        hist.groupby("hour")[["pm25", "pm10"]].mean() / hist[["pm25", "pm10"]].mean()
-    ).fillna(1.0)
+    df_map = df_filtered.copy()
+    df_map['lat'] = df_map['location'].map(lambda x: STATIONS[x]['lat'])
+    df_map['lon'] = df_map['location'].map(lambda x: STATIONS[x]['lon'])
 
-    # Use tabs only if <=4 stations selected for premium feel; else single select
-    if len(selected_stations) <= 4:
-        tabs = st.tabs(selected_stations)
-        for i, loc in enumerate(selected_stations):
-            with tabs[i]:
-                st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-                station_data = df_filtered[df_filtered["location"] == loc]
+    fig_map = px.scatter_mapbox(
+        df_map,
+        lat="lat",
+        lon="lon",
+        size="pollution_index",
+        color="pollution_index",
+        hover_name="location",
+        hover_data=["pm25", "source"],
+        color_continuous_scale=px.colors.sequential.Reds,
+        size_max=20,
+        zoom=10,
+        mapbox_style="open-street-map"
+    )
+    fig_map.update_layout(
+        plot_bgcolor='#1e1e1e',
+        paper_bgcolor='#1e1e1e',
+        font=dict(color="#e0e0e0")
+    )
+    st.plotly_chart(fig_map, use_container_width=True)
 
-                if station_data.empty:
-                    st.warning(f"No data for {loc}.")
-                    continue
+    # POLLUTANT TRENDS (Selected Pollutants Line Chart)
+    st.markdown("---")
+    st.markdown("## 📈 Pollutant Trends Across Stations")
 
+    if selected_pollutants:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        fig_line = go.Figure()
+        colors = px.colors.qualitative.Set3  # More colorful for lines
+        for i, pol in enumerate(selected_pollutants):
+            color = colors[i % len(colors)]
+            fig_line.add_trace(go.Scatter(
+                x=df_filtered["location"],
+                y=df_filtered[pol],
+                mode='lines+markers',
+                name=pol.upper(),
+                line=dict(width=2, color=color),
+                marker=dict(size=6, color=color)
+            ))
+        fig_line.update_layout(
+            title="Selected Pollutants by Station",
+            xaxis_title="Stations",
+            yaxis_title="Concentration (µg/m³)",
+            hovermode='x unified',
+            plot_bgcolor='#1e1e1e',  # Dark plot background
+            paper_bgcolor='#1e1e1e',  # Dark paper background
+            font=dict(size=12, color="#e0e0e0")
+        )
+        st.plotly_chart(fig_line, use_container_width=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+with tab3:
+    # HOTSPOTS & SAFE AREAS (Filtered & Threshold-Based)
+    st.markdown("## 🔥 Hotspots & 🟢 Safe Zones")
+
+    hotspots = df_filtered[df_filtered["pollution_index"] > pollution_threshold].sort_values("pollution_index", ascending=False)
+    safe = df_filtered[df_filtered["pollution_index"] <= pollution_threshold]
+
+    c1, c2 = st.columns(2)
+
+    with c1:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        st.subheader("🔥 Hotspots (PI > {:.0f})".format(pollution_threshold))
+        if hotspots.empty:
+            st.info("No hotspots detected.")
+        else:
+            display_cols = ["location", "pm25", "pm10", "pollution_index", "source"]
+            # Enhance table with conditional styling (row-based)
+            def highlight_high_pollution_rows(row):
+                pi = row['pollution_index']
+                if pi > pollution_threshold:
+                    return ['background-color: #ff4444; color: white'] * len(row)
+                elif pi > 100:
+                    return ['background-color: #ffaa00; color: black'] * len(row)
+                else:
+                    return [''] * len(row)
+            numeric_format = {c: '{:.1f}' for c in ['pm25', 'pm10', 'pollution_index']}
+            styled_hotspots = hotspots[display_cols].style.apply(highlight_high_pollution_rows, axis=1).format(numeric_format)
+            st.dataframe(styled_hotspots, use_container_width=True, height=250, hide_index=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    with c2:
+        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+        st.subheader("🟢 Safe Zones (PI ≤ {:.0f})".format(pollution_threshold))
+        if safe.empty:
+            st.warning("No safe zones right now.")
+        else:
+            display_cols = ["location", "pm25", "pm10", "pollution_index", "source"]
+            def highlight_safe_rows(row):
+                pi = row['pollution_index']
+                if pi < 50:
+                    return ['background-color: #00ff00; color: black'] * len(row)
+                return [''] * len(row)
+            numeric_format = {c: '{:.1f}' for c in ['pm25', 'pm10', 'pollution_index']}
+            styled_safe = safe[display_cols].style.apply(highlight_safe_rows, axis=1).format(numeric_format)
+            st.dataframe(styled_safe, use_container_width=True, height=250, hide_index=True)
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # New: Alerts Section
+    st.markdown("---")
+    st.markdown("## 🚨 Pollution Alerts")
+    alerts = []
+    for _, row in hotspots.iterrows():
+        if row["pollution_index"] > 150:
+            alerts.append(f"⚠️ High pollution at {row['location']}: PI = {row['pollution_index']:.1f} ({row['source']})")
+    if alerts:
+        for alert in alerts[:5]:  # Top 5 alerts
+            st.error(alert)
+    else:
+        st.success("No critical alerts at this time.")
+
+with tab4:
+    # FORECAST (Conditional Tabs for Selected Stations)
+    if show_forecast:
+        st.markdown("## ⏳ 24-Hour Diurnal Forecast")
+
+        # Prepare diurnal profile
+        hist["timestamp"] = pd.to_datetime(hist["timestamp"], errors="coerce")
+        hist = hist.dropna(subset=["timestamp"])
+        hist["hour"] = hist["timestamp"].dt.hour
+
+        diurnal = (
+            hist.groupby("hour")[["pm25", "pm10"]].mean() / hist[["pm25", "pm10"]].mean()
+        ).fillna(1.0)
+
+        # Use tabs only if <=4 stations selected for premium feel; else single select
+        if len(selected_stations) <= 4:
+            forecast_tabs = st.tabs(selected_stations)
+            for i, loc in enumerate(selected_stations):
+                with forecast_tabs[i]:
+                    st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+                    station_data = df_filtered[df_filtered["location"] == loc]
+
+                    if station_data.empty:
+                        st.warning(f"No data for {loc}.")
+                        continue
+
+                    pm25_now = float(station_data.iloc[0]["pm25"])
+                    pm10_now = float(station_data.iloc[0]["pm10"])
+                    no2_avg = df_filtered["no2"].mean()
+
+                    forecast = pd.DataFrame({
+                        "hour": range(24),
+                        "pm25": pm25_now * diurnal["pm25"].values,
+                        "pm10": pm10_now * diurnal["pm10"].values
+                    })
+
+                    forecast["pollution_index"] = (
+                        0.5 * forecast["pm25"] +
+                        0.3 * forecast["pm10"] +
+                        0.2 * no2_avg
+                    )
+
+                    fig_f = px.line(
+                        forecast,
+                        x="hour",
+                        y=["pm25", "pm10", "pollution_index"],
+                        title=f"Forecast for {loc}",
+                        color_discrete_sequence=px.colors.qualitative.Set3  # More colorful palette
+                    )
+                    fig_f.update_xaxes(title="Hour of Day")
+                    fig_f.update_yaxes(title="Index / µg/m³")
+                    fig_f.update_layout(
+                        plot_bgcolor='#1e1e1e',  # Dark plot background
+                        paper_bgcolor='#1e1e1e',  # Dark paper background
+                        font=dict(size=12, color="#e0e0e0")
+                    )
+                    st.plotly_chart(fig_f, use_container_width=True)
+                    st.markdown('</div>', unsafe_allow_html=True)
+        else:
+            selected_forecast_station = st.selectbox(
+                "Select Station for Forecast",
+                options=selected_stations,
+                index=0
+            )
+            st.markdown('<div class="premium-card">', unsafe_allow_html=True)
+            station_data = df_filtered[df_filtered["location"] == selected_forecast_station]
+
+            if not station_data.empty:
                 pm25_now = float(station_data.iloc[0]["pm25"])
                 pm10_now = float(station_data.iloc[0]["pm10"])
                 no2_avg = df_filtered["no2"].mean()
@@ -644,7 +781,7 @@ if show_forecast:
                     forecast,
                     x="hour",
                     y=["pm25", "pm10", "pollution_index"],
-                    title=f"Forecast for {loc}",
+                    title=f"24-Hour Forecast — {selected_forecast_station}",
                     color_discrete_sequence=px.colors.qualitative.Set3  # More colorful palette
                 )
                 fig_f.update_xaxes(title="Hour of Day")
@@ -655,72 +792,29 @@ if show_forecast:
                     font=dict(size=12, color="#e0e0e0")
                 )
                 st.plotly_chart(fig_f, use_container_width=True)
-                st.markdown('</div>', unsafe_allow_html=True)
-    else:
-        selected_forecast_station = st.selectbox(
-            "Select Station for Forecast",
-            options=selected_stations,
-            index=0
-        )
-        # Render single forecast similar to above
-        st.markdown('<div class="premium-card">', unsafe_allow_html=True)
-        # ... (insert the forecast code for selected_forecast_station here, similar to tab content)
-        station_data = df_filtered[df_filtered["location"] == selected_forecast_station]
-        # (repeat the forecast logic)
-        pm25_now = float(station_data.iloc[0]["pm25"])
-        pm10_now = float(station_data.iloc[0]["pm10"])
-        no2_avg = df_filtered["no2"].mean()
+            st.markdown('</div>', unsafe_allow_html=True)
 
-        forecast = pd.DataFrame({
-            "hour": range(24),
-            "pm25": pm25_now * diurnal["pm25"].values,
-            "pm10": pm10_now * diurnal["pm10"].values
-        })
+    # ---------------------------------------------------
+    # DOWNLOAD & FOOTER
+    # ---------------------------------------------------
+    st.markdown("---")
+    st.markdown("## 💾 Export Data")
+    csv = df_filtered.to_csv(index=False).encode('utf-8')
+    st.download_button(
+        label="Download Filtered CSV",
+        data=csv,
+        file_name="delhi_premium_pollution_data.csv",
+        mime="text/csv"
+    )
 
-        forecast["pollution_index"] = (
-            0.5 * forecast["pm25"] +
-            0.3 * forecast["pm10"] +
-            0.2 * no2_avg
-        )
+    # New: JSON export
+    json_data = df_filtered.to_json(orient="records")
+    st.download_button(
+        label="Download JSON",
+        data=json_data,
+        file_name="delhi_pollution.json",
+        mime="application/json"
+    )
 
-        fig_f = px.line(
-            forecast,
-            x="hour",
-            y=["pm25", "pm10", "pollution_index"],
-            title=f"24-Hour Forecast — {selected_forecast_station}",
-            color_discrete_sequence=px.colors.qualitative.Set3  # More colorful palette
-        )
-        fig_f.update_xaxes(title="Hour of Day")
-        fig_f.update_yaxes(title="Index / µg/m³")
-        fig_f.update_layout(
-            plot_bgcolor='#1e1e1e',  # Dark plot background
-            paper_bgcolor='#1e1e1e',  # Dark paper background
-            font=dict(size=12, color="#e0e0e0")
-        )
-        st.plotly_chart(fig_f, use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
-
-# ---------------------------------------------------
-# DOWNLOAD & FOOTER
-# ---------------------------------------------------
-st.markdown("---")
-st.markdown("## 💾 Export Data")
-csv = df_filtered.to_csv(index=False).encode('utf-8')
-st.download_button(
-    label="Download Filtered CSV",
-    data=csv,
-    file_name="delhi_premium_pollution_data.csv",
-    mime="text/csv"
-)
-
-# New: JSON export
-json_data = df_filtered.to_json(orient="records")
-st.download_button(
-    label="Download JSON",
-    data=json_data,
-    file_name="delhi_pollution.json",
-    mime="application/json"
-)
-
-st.markdown("---")
-st.caption("Powered by WAQI API • ML Models: PCA + KMeans | Premium Edition © 2025")
+    st.markdown("---")
+    st.caption("Powered by WAQI API • ML Models: PCA + KMeans | Premium Edition © 2025")
